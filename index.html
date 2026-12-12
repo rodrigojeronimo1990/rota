@@ -207,8 +207,9 @@ const hideTip=()=>tip.style.display='none';
 const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 let ENC=null,KEY=null;
 fetch('dados.enc.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{ENC=j;$('#senha').focus()}).catch(()=>{$('#gmsg').textContent='Não foi possível carregar os dados.'});
-$('#gate').addEventListener('submit',async e=>{e.preventDefault();if(!ENC)return;const m=$('#gmsg');m.textContent='Abrindo…';
-  try{const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode($('#senha').value),'PBKDF2',false,['deriveKey']);
+if(!window.isSecureContext||!(window.crypto&&crypto.subtle)){if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname))location.replace('https://'+location.host+location.pathname);else $('#gmsg').textContent='Este navegador não abre o painel fora de uma conexão segura (https).'}
+$('#gate').addEventListener('submit',async e=>{e.preventDefault();if(!ENC)return;const m=$('#gmsg');if(!(window.crypto&&crypto.subtle)){m.textContent='Abra o painel pelo endereço com https://';return}m.textContent='Abrindo…';
+  try{const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode($('#senha').value.trim()),'PBKDF2',false,['deriveKey']);
     const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.salt),iterations:ENC.it,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
     const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ENC.iv)},k,b64(ENC.ct));
     KEY=k;$('#senha').value='';document.getElementById('trava').remove();document.body.classList.remove('fechado');init(JSON.parse(new TextDecoder().decode(pt)))}
