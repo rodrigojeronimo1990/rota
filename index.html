@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rota · Monitor de preços de seguro viagem</title>
+<meta name="claude:search" content="Painel de inteligência de preços de seguro viagem: compara o preço de várias marcas por destino, idade e faixa de cobertura médica (DMH). O leitor filtra base de preço, destino e idade e vê mapa de calor de diferença percentual, curva de preço por idade e tabela por faixa. Visual roxo e papel claro, tipografia condensada, ao estilo de um cartão de embarque.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3a1f4d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Newsreader:ital,opsz,wght@1,6..72,400..500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--roxo:#3a1f4d;--azul:#17375e;--vinho:#8e2f3a;--lilas:#d9c8ea;--azul-claro:#a9c6e8;--coral:#f0b4bc;
+--bg:light-dark(#f4f2f6,#16121c);--card:light-dark(#fff,#1f1a27);--ink:light-dark(#18141f,#f1edf5);--cinza:light-dark(#565062,#b3aabd);
+--linha:light-dark(#ddd6e3,#352d40);--band:light-dark(#3a1f4d,#2a1638);--titulo:light-dark(#3a1f4d,#e4d6f2);
+--neg:light-dark(#8e2f3a,#f0919c);--pos:light-dark(#17375e,#a9c6e8);
+--s0:light-dark(#3a1f4d,#d9c8ea);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Archivo",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.cond{font-stretch:88%;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.voz{font-family:"Newsreader",Georgia,serif;font-style:italic;font-weight:400}
+.tab{font-variant-numeric:tabular-nums lining-nums}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+header.topo{border-bottom:1px solid var(--linha);background:var(--bg)}
+header.topo .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo svg{width:38px;height:38px;flex:none}
+.logo b{font-size:26px;color:var(--titulo)}
+.logo small{display:block;color:var(--cinza);font-size:13px;line-height:1.2}
+nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+nav a{text-decoration:none;font-weight:600;font-size:15px;color:var(--cinza);padding:10px 0;display:inline-block}
+nav a:hover{color:var(--titulo)}
+.abre{background:var(--band);color:#fff;position:relative;overflow:hidden}
+.abre .geo{position:absolute;inset:0;pointer-events:none}
+.abre .geo svg{position:absolute;right:-60px;top:0;height:100%;width:auto;opacity:.9}
+.abre .wrap{position:relative;padding-top:56px;padding-bottom:56px}
+.abre p.k{margin:0 0 10px;color:var(--azul-claro);font-weight:600}
+.abre h1{margin:0;font-size:clamp(32px,5vw,52px);max-width:20ch}
+.abre h1 .voz{display:block;color:var(--coral);font-size:.8em;margin-top:8px;line-height:1.15}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:40px;border-top:1px solid rgba(217,200,234,.35)}
+.kpis div{padding:18px 18px 4px 0}
+.kpis b{display:block;font-size:clamp(30px,4vw,44px);font-stretch:88%;font-weight:800;line-height:1}
+.kpis span{color:#ece6f2;font-size:14px}
+.filtros{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--linha)}
+.filtros .wrap{display:flex;gap:18px;align-items:end;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+.filtros label{display:flex;flex-direction:column;font-size:13px;color:var(--cinza);font-weight:600;gap:4px}
+select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--linha);border-radius:10px;background:var(--bg);color:var(--ink)}
+.seg{display:flex;border:1px solid var(--linha);border-radius:999px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--cinza);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--roxo);color:#fff}
+:focus-visible{outline:3px solid var(--azul-claro);outline-offset:2px}
+section{padding:56px 0;border-bottom:1px solid var(--linha)}
+.cab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;align-items:end;margin-bottom:28px}
+.cab h2{margin:0;font-size:clamp(28px,3.6vw,42px);color:var(--titulo)}
+.cab p{margin:0;color:var(--cinza);max-width:62ch}
+.cab p .voz{color:var(--neg);font-size:1.15em}
+.painel{background:var(--card);border:1px solid var(--linha);border-radius:14px;padding:20px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--linha);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:13px;color:var(--cinza);font-weight:700;vertical-align:bottom}
+.heat td.c{font-weight:700;border:2px solid var(--card);border-radius:6px;text-align:center;cursor:default}
+.leg{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--cinza);margin-top:14px}
+.leg i{display:inline-block;width:28px;height:12px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips button{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 14px;border:1px solid var(--linha);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px}
+.chips button i{width:12px;height:12px;border-radius:50%}
+.chips button[aria-pressed=false]{opacity:.45}
+#curva{width:100%;height:360px;display:block}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:8px 10px;border-radius:8px;max-width:280px;z-index:9;display:none;line-height:1.4}
+.bloco td small{display:block;color:var(--cinza);font-size:12px;font-weight:400;white-space:normal;max-width:180px;margin-left:auto}
+.d{font-weight:700}.d.n{color:var(--neg)}.d.p{color:var(--pos)}
+.nc{color:var(--cinza);font-style:italic}
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.met ul{margin:0;padding-left:18px;color:var(--cinza)}.met li{margin:6px 0}
+.venda{background:var(--band);color:#fff;border:0}
+.venda .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center}
+.venda h2{margin:0;font-size:clamp(30px,4vw,48px)}.venda h2 .voz{display:block;color:var(--coral)}
+.venda ul{margin:0;padding-left:18px;color:#ece6f2}.venda li{margin:8px 0}
+.botao{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:#fff;color:var(--roxo);font-weight:700;text-decoration:none;margin-top:20px}
+footer{background:#18141f;color:#cfc6d9;padding:28px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.aviso{font-size:13px;color:var(--cinza);margin-top:12px}
+@media(max-width:900px){.cab,.duas,.venda .wrap{grid-template-columns:1fr;gap:16px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.abre .geo svg{opacity:.35;right:-220px}}
+@media(max-width:600px){table{font-size:13px}nav{display:none}section{padding:40px 0}.wrap{padding:0 16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#trava{position:fixed;inset:0;z-index:20;background:var(--band);color:#fff;display:grid;place-items:center;padding:24px}
+#trava form{width:min(420px,100%);display:flex;flex-direction:column;gap:12px}
+#trava h1{margin:0;font-size:clamp(32px,6vw,48px)}#trava p{margin:0;color:#ece6f2}
+#trava input{font:inherit;font-size:16px;min-height:48px;padding:0 14px;border-radius:10px;border:1px solid rgba(217,200,234,.5);background:rgba(255,255,255,.08);color:#fff}
+#trava button{font:inherit;font-weight:700;min-height:48px;border:0;border-radius:999px;background:#fff;color:#3a1f4d;cursor:pointer}
+#gmsg{min-height:1.4em;color:var(--coral)}body.fechado{overflow:hidden}
+</style>
+</head>
+<body class="fechado">
+<div id="trava"><form id="gate" autocomplete="on"><h1 class="cond">Rota <span class="voz" style="color:var(--coral)">privado</span></h1><p>Painel com dados reais. Digite a senha para abrir.</p>
+<input type="text" name="username" value="rota" autocomplete="username" hidden>
+<label for="senha" style="font-size:14px;color:#cfc6d9">Senha</label><input id="senha" type="password" autocomplete="current-password" required>
+<button type="submit">Abrir painel</button><p id="gmsg" role="status"></p></form></div>
+<header class="topo"><div class="wrap">
+  <a class="logo" href="#" aria-label="Rota, início">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#3a1f4d"/><polygon points="17,4 25,4 17,36 9,36" fill="#17375e"/><path d="M14 40 C 18 28, 26 21, 40 19" fill="none" stroke="#8e2f3a" stroke-width="6"/><circle cx="29" cy="12" r="3.2" fill="#f0b4bc"/></svg>
+    <span><b class="cond">Rota</b><small>por Rodrigo Jeronimo</small></span>
+  </a>
+  <nav aria-label="Seções"><ul>
+    <li><a href="#mapa">Posicionamento</a></li><li><a href="#idade">Curva por idade</a></li><li><a href="#faixas">Por cobertura</a></li><li><a href="#metodo">Método</a></li><li><a href="#empresas">Para empresas</a></li>
+  </ul></nav>
+</div></header>
+
+<div class="abre">
+  <div class="geo" aria-hidden="true"><svg viewBox="0 0 640 640" preserveAspectRatio="xMaxYMid slice"><polygon points="300,0 470,0 260,640 90,640" fill="#17375e" transform="rotate(4 320 320)"/><path d="M330 660 C 400 470, 520 360, 700 330" fill="none" stroke="#8e2f3a" stroke-width="64"/></svg></div>
+  <div class="wrap">
+    <p class="k" id="k">Seguro viagem · coleta de 12/12/2026</p>
+    <h1 class="cond"><span id="h1">Carregando o painel…</span> <span class="voz" id="h1b"></span></h1>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</div>
+
+<div class="filtros"><div class="wrap">
+  <label>Base de preço<div class="seg" id="base"><button type="button" data-v="c" aria-pressed="true">Comparável (agência 50%)</button><button type="button" data-v="s" aria-pressed="false">Preço do site</button></div></label>
+  <label for="fd">Destino<select id="fd"></select></label>
+  <label for="fa">Idade<select id="fa"></select></label>
+</div></div>
+
+<main>
+<section id="mapa"><div class="wrap">
+  <div class="cab"><h2 class="cond" id="t-mapa">Onde cada concorrente está mais barato</h2>
+  <p>Mediana da diferença de preço do plano mais barato de cada concorrente contra o plano <span class="ref">de referência</span> de mesma faixa de DMH. <span class="voz">Vinho: o concorrente vende abaixo. Azul: vende acima.</span></p></div>
+  <div class="painel scroll"><table class="heat" id="heat"></table>
+  <div class="leg"><span><i style="background:var(--neg)"></i>concorrente mais barato</span><span><i style="background:color-mix(in srgb,var(--cinza) 25%,transparent)"></i>empate (±2%)</span><span><i style="background:var(--pos)"></i>concorrente mais caro</span><span id="heat-n"></span></div></div>
+</div></section>
+
+<section id="idade"><div class="wrap">
+  <div class="cab"><h2 class="cond" id="t-idade">Como o preço sobe com a idade</h2>
+  <p>Preço do plano mais barato de cada marca na faixa de DMH escolhida, por idade-alvo, no destino do filtro. <span class="voz">É aqui que aparece o agravamento etário de cada um.</span></p></div>
+  <div class="painel">
+    <div class="filtros-in" style="display:flex;gap:16px;flex-wrap:wrap;align-items:end;margin-bottom:12px"><label style="display:flex;flex-direction:column;font-size:13px;color:var(--cinza);font-weight:600;gap:4px" for="fb">Faixa de DMH (referência)<select id="fb"></select></label></div>
+    <div class="chips" id="chips"></div>
+    <svg id="curva" role="img" aria-label="Curva de preço por idade"></svg>
+    <p class="aviso">Pontos ausentes: a marca não vende para a idade ou não tem plano nessa faixa de DMH.</p>
+  </div>
+</div></section>
+
+<section id="faixas"><div class="wrap">
+  <div class="cab"><h2 class="cond" id="t-bloco">Plano a plano, por faixa de cobertura</h2>
+  <p>Para o destino e a idade do filtro: em cada faixa, o plano mais barato de cada concorrente e a diferença contra a referência. <span class="voz">Passe o mouse para ver os outros planos da faixa.</span></p></div>
+  <div class="painel scroll"><table class="bloco" id="bloco"></table></div>
+</div></section>
+
+<section id="etarias"><div class="wrap">
+  <div class="cab"><h2 class="cond">Faixas etárias de cada site</h2>
+  <p>Em que faixa de tarifa cada idade-alvo cai em cada marca. <span class="voz">Cortes diferentes criam janelas de preço entre as marcas.</span></p></div>
+  <div class="painel scroll"><table id="fe"></table></div>
+</div></section>
+
+<section id="metodo" class="met"><div class="wrap duas">
+  <div><h2 class="cond" style="color:var(--titulo);margin:0 0 12px;font-size:clamp(28px,3.6vw,40px)">Como os dados são coletados</h2>
+  <ul id="met1">
+    <li>Robôs cotam o site público de cada marca, com 1 viajante, lazer, sem coberturas adicionais e sem cupom.</li>
+    <li>Saída 30 dias após a coleta; 15 dias no internacional e 7 no nacional.</li>
+    <li>Dez idades-alvo (35 a 92), uma para cada intervalo formado pelos cortes de faixa de todas as marcas.</li>
+    <li>Seis regiões de destino; cada marca é mapeada para a região equivalente do próprio site.</li>
+  </ul></div>
+  <div><h2 class="cond" style="color:var(--titulo);margin:0 0 12px;font-size:clamp(28px,3.6vw,40px)">Como os preços são comparados</h2>
+  <ul id="met2">
+    <li>Cada plano concorrente vai para a faixa de referência de DMH mais próxima (distância logarítmica). DMH em euro é convertida a US$ por 1,17 só para comparar.</li>
+    <li>Upgrades de campanha ("X pelo preço de Y") contam pela DMH efetiva.</li>
+    <li id="met-base">Base comparável: preço equivalente de agência com 50% de comissão, mantendo o prêmio líquido de comissão constante.</li>
+    <li>Preço do site: o valor promocional exibido ao consumidor, sem ajuste.</li>
+  </ul></div>
+</div></section>
+
+<section id="empresas" class="venda"><div class="wrap">
+  <div><h2 class="cond">Preço do mercado, toda semana. <span class="voz">Sem planilha manual.</span></h2>
+  <a class="botao" href="https://www.linkedin.com/in/rodrigojeronimo/" rel="noopener">Falar com Rodrigo Jeronimo</a>
+  <p style="color:#cfc6d9;font-size:14px;margin-top:10px">contato@rodrigojeronimo.com.br</p></div>
+  <ul>
+    <li>Coleta automática semanal das marcas que você escolher, com print e log de cada cotação para auditoria.</li>
+    <li>Comparação na sua base de preço: sua comissão, seus fatores de canal e suas faixas de DMH.</li>
+    <li>Alertas de mudança: preço, plano novo, campanha, moeda de cobertura e corte de faixa etária.</li>
+    <li>Leitura de pricing por quem precificou seguro viagem na Chubb, na Hero e em assistência.</li>
+  </ul>
+</div></section>
+</main>
+<footer><div class="wrap"><span>Rota · inteligência de preço em seguro viagem · uma marca Rodrigo Jeronimo</span><span id="rod">Coleta de 12/12/2026</span></div></footer>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>v==null?'—':'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0});
+const pct=v=>(v>0?'+':v<0?'−':'')+Math.abs(v*100).toLocaleString('pt-BR',{maximumFractionDigits:0})+'%';
+const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const tip=$('#tip');
+const showTip=(e,h)=>{tip.innerHTML=h;tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'};
+const hideTip=()=>tip.style.display='none';
+
+const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+let ENC=null;
+fetch('dados.enc.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{ENC=j;$('#senha').focus()}).catch(()=>{$('#gmsg').textContent='Não foi possível carregar os dados.'});
+$('#gate').addEventListener('submit',async e=>{e.preventDefault();if(!ENC)return;const m=$('#gmsg');m.textContent='Abrindo…';
+  try{const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode($('#senha').value),'PBKDF2',false,['deriveKey']);
+    const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.salt),iterations:ENC.it,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ENC.iv)},k,b64(ENC.ct));
+    $('#senha').value='';document.getElementById('trava').remove();document.body.classList.remove('fechado');init(JSON.parse(new TextDecoder().decode(pt)))}
+  catch(err){m.textContent='Senha incorreta.';$('#senha').select()}});
+
+function init(D){
+  const demo=D.modo==='demo';
+  const REF=D.ref||'Redion';
+  const COMP=D.marcas||['Hero','Coris','Assist Card','GTA','Affinity','Universal'];
+  const ALL=[REF,...COMP];
+  const col=n=>'var(--s'+ALL.indexOf(n)+')';
+  const DEST=['Europa','América do Norte','Caribe & México','América do Sul & Central','Ásia/Oriente Médio/Oceania/África','Nacional'];
+  const AGES=[...new Set(D.faixas.map(f=>f.a))].sort((a,b)=>a-b);
+  const S={b:demo?'s':'c',d:'Europa',a:'todas',band:null,off:new Set()};
+  if(demo){$('#base').closest('label').style.display='none';$('#met-base').remove()}
+  document.querySelectorAll('.ref').forEach(e=>e.textContent='de '+REF);
+  const ncSet=new Set(D.nc.map(x=>x.join('|')));
+  // cheapest per brand/dest/age/band
+  const best={};const others={};
+  for(const f of D.faixas){const k=[f.s,f.d,f.a,f.b].join('|');(others[k]=others[k]||[]).push(f);if(!best[k]||f.cs<best[k].cs)best[k]=f}
+  const price=f=>S.b==='c'?f.cc:f.cs;const rprice=f=>S.b==='c'?f.rc:f.rs;
+  const delta=f=>price(f)/rprice(f)-1;
+  const bestOf=k=>{const l=others[k];if(!l)return null;return l.reduce((m,f)=>price(f)<price(m)?f:m)};
+  const keys=Object.keys(best);
+  const fd=$('#fd'),fa=$('#fa'),fb=$('#fb');
+  fd.innerHTML=DEST.map(d=>`<option>${esc(d)}</option>`).join('');
+  fa.innerHTML='<option value="todas">Todas as idades</option>'+AGES.map(a=>`<option value="${a}">${a} anos</option>`).join('');
+  try{const m=JSON.parse(localStorage.getItem('rota-f')||'{}');if(m.d&&DEST.includes(m.d))S.d=m.d;if(m.a)S.a=m.a;if(!demo&&m.b)S.b=m.b}catch(e){}
+  fd.value=S.d;fa.value=S.a;
+  const save=()=>{try{localStorage.setItem('rota-f',JSON.stringify({d:S.d,a:S.a,b:S.b}))}catch(e){}};
+  const bandOrder=(d,a)=>{const r=D.redion[d+'|'+a]||[];return r.map(x=>x.p)};
+  const bandLabel=b=>b;
+
+  function headline(){
+    const ks=keys.filter(k=>S.a==='todas'||k.split('|')[2]==S.a);
+    const ds=ks.map(k=>delta(bestOf(k)));
+    const share=ds.filter(x=>x<0).length/ds.length;
+    const byS=COMP.map(s=>({s,m:med(ks.filter(k=>k.startsWith(s+'|')).map(k=>delta(bestOf(k))))})).filter(x=>x.m!=null).sort((a,b)=>a.m-b.m);
+    const idade=S.a==='todas'?'':' aos '+S.a+' anos';
+    $('#h1').textContent=share>=.5?`Concorrentes vendem abaixo ${demo?'da sua marca':'da '+REF} em ${Math.round(share*100)}% das comparações${idade}.`:`${REF} tem o menor preço em ${Math.round((1-share)*100)}% das comparações${idade}.`;
+    const quem=demo?'a sua marca':REF;$('#h1b').textContent=byS[0].m<0?`${byS[0].s} é o mais agressivo: mediana de ${pct(byS[0].m)} contra ${quem}.`:`${byS[0].s} é quem chega mais perto: mediana de ${pct(byS[0].m)} sobre ${quem}.`;
+    $('#k').textContent=`Seguro viagem · ${S.b==='c'?'base comparável de agência':'preço do site'} · coleta de ${D.data.split('-').reverse().join('/')}`;
+    const nCot=D.faixas.length;
+    $('#kpis').innerHTML=[[ALL.length,'marcas monitoradas'],[DEST.length,'destinos × '+AGES.length+' idades'],[nCot.toLocaleString('pt-BR'),'planos concorrentes cotados'],[pct(med(ds)),'diferença mediana vs '+(demo?'sua marca':REF)]].map(([b,s])=>`<div><b class="tab">${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  }
+  function heat(){
+    const cell=v=>{if(v==null)return 'transparent';const t=Math.min(Math.abs(v)/.4,1);if(Math.abs(v)<.02)return 'color-mix(in srgb,var(--cinza) 18%,transparent)';return `color-mix(in srgb,var(${v<0?'--neg':'--pos'}) ${Math.round(18+t*72)}%,transparent)`};
+    const ink=v=>v!=null&&Math.abs(v)>.22?'#fff':'var(--ink)';
+    let h='<thead><tr><th>Concorrente</th>'+DEST.map(d=>`<th style="text-align:center">${esc(d.replace('Ásia/Oriente Médio/Oceania/África','Ásia e outros').replace('América do Sul & Central','Am. do Sul').replace('América do Norte','Am. do Norte'))}</th>`).join('')+'</tr></thead><tbody>';
+    let n=0;
+    for(const s of COMP){h+=`<tr><th style="text-align:left"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${col(s)};margin-right:8px"></i>${esc(s)}</th>`;
+      for(const d of DEST){const ks=keys.filter(k=>{const p=k.split('|');return p[0]===s&&p[1]===d&&(S.a==='todas'||p[2]==S.a)});const ds=ks.map(k=>delta(bestOf(k)));n+=ds.length;const m=med(ds);
+        const cheaper=ds.filter(x=>x<0).length;
+        h+=`<td class="c tab" data-t="${esc(`<b>${s} · ${d}</b><br>Mediana ${m==null?'—':pct(m)} em ${ds.length} comparações<br>Mais barato em ${cheaper} de ${ds.length}`)}" style="background:${cell(m)};color:${ink(m)}">${m==null?'—':pct(m)}</td>`}
+      h+='</tr>'}
+    $('#heat').innerHTML=h+'</tbody>';$('#heat-n').textContent=n.toLocaleString('pt-BR')+' comparações';
+  }
+  function bands(){
+    const a=S.a==='todas'?35:+S.a;const bo=bandOrder(S.d,a);
+    if(!bo.includes(S.band))S.band=bo.find(x=>/100/.test(x))||bo[Math.floor(bo.length/2)];
+    const rl=D.redion[S.d+'|'+a]||[];
+    fb.innerHTML=rl.map(x=>`<option value="${esc(x.p)}">${esc(demo?'DMH '+x.m+' '+(x.dmh/1000)+' mil':x.p+' · '+x.m+' '+(x.dmh/1000)+' mil')}</option>`).join('');fb.value=S.band;
+  }
+  function chips(){
+    $('#chips').innerHTML=ALL.map(s=>`<button type="button" data-s="${esc(s)}" aria-pressed="${!S.off.has(s)}"><i style="background:${col(s)}"></i>${esc(s)}</button>`).join('');
+  }
+  const svg=$('#curva');
+  function curva(){
+    const W=svg.clientWidth||700,H=svg.clientHeight||360,m={l:64,r:96,t:16,b:36};
+    const series=ALL.filter(s=>!S.off.has(s)).map(s=>{
+      const pts=AGES.map(a=>{
+        if(s===REF){const r=(D.redion[S.d+'|'+a]||[]).find(x=>x.p===S.band);return r?{a,v:S.b==='c'?r.c:r.s,p:r.p}:null}
+        const f=bestOf([s,S.d,a,S.band].join('|'));return f?{a,v:price(f),p:f.p,dl:delta(f)}:null}).filter(Boolean);
+      return{s,pts}}).filter(x=>x.pts.length);
+    const vs=series.flatMap(x=>x.pts.map(p=>p.v));
+    if(!vs.length){svg.innerHTML=`<text x="20" y="40" fill="currentColor">Sem dados para esta combinação.</text>`;return}
+    const ymax=Math.max(...vs)*1.08,ymin=0;
+    const X=a=>m.l+(AGES.indexOf(a)/(AGES.length-1))*(W-m.l-m.r),Y=v=>H-m.b-(v-ymin)/(ymax-ymin)*(H-m.t-m.b);
+    const step=Math.pow(10,Math.floor(Math.log10(ymax/4)));const tk=[];const inc=[1,2,5].map(x=>x*step).find(x=>ymax/x<=6)||step*10;for(let v=0;v<=ymax;v+=inc)tk.push(v);
+    let g=tk.map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--linha)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--cinza)">${brl(v)}</text>`).join('');
+    g+=AGES.map(a=>`<text x="${X(a)}" y="${H-12}" text-anchor="middle" font-size="12" fill="var(--cinza)">${a}</text>`).join('');
+    const ends=[];
+    for(const x of series){const c=col(x.s),w=x.s===REF?3:2;
+      g+=`<path d="${x.pts.map((p,i)=>(i?'L':'M')+X(p.a)+' '+Y(p.v)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+      g+=x.pts.map(p=>`<circle cx="${X(p.a)}" cy="${Y(p.v)}" r="4" fill="${c}" stroke="var(--card)" stroke-width="2"/>`).join('');
+      const l=x.pts[x.pts.length-1];ends.push({s:x.s,y:Y(l.v),x:X(l.a)})}
+    ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<15)ends[i].y=ends[i-1].y+15;
+    g+=ends.map(e=>`<text x="${e.x+8}" y="${e.y+4}" font-size="12" font-weight="600" fill="var(--ink)">${esc(e.s)}</text>`).join('');
+    g+=`<line id="cx" y1="${m.t}" y2="${H-m.b}" stroke="var(--cinza)" stroke-dasharray="3 3" visibility="hidden"/>`;
+    g+=AGES.map((a,i)=>{const w=(W-m.l-m.r)/(AGES.length-1);return `<rect data-a="${a}" x="${X(a)-w/2}" y="${m.t}" width="${w}" height="${H-m.t-m.b}" fill="transparent"/>`}).join('');
+    svg.innerHTML=g;svg._series=series;svg._X=X;
+  }
+  svg.addEventListener('pointermove',e=>{const r=e.target.closest('rect[data-a]');if(!r){hideTip();return}const a=+r.dataset.a;const cx=svg.querySelector('#cx');cx.setAttribute('x1',svg._X(a));cx.setAttribute('x2',svg._X(a));cx.setAttribute('visibility','visible');
+    const rows=svg._series.map(x=>({s:x.s,p:x.pts.find(p=>p.a===a)})).filter(x=>x.p).sort((a,b)=>a.p.v-b.p.v);
+    showTip(e,`<b>${a} anos · ${esc(S.d)}</b><br>`+rows.map(x=>`${esc(x.s)}: ${brl(x.p.v)}${x.p.dl!=null?' ('+pct(x.p.dl)+')':''}${demo?'':' <span style="opacity:.7">'+esc(x.p.p)+'</span>'}`).join('<br>'))});
+  svg.addEventListener('pointerleave',()=>{hideTip();const cx=svg.querySelector('#cx');cx&&cx.setAttribute('visibility','hidden')});
+  function bloco(){
+    const a=S.a==='todas'?35:+S.a;const rl=D.redion[S.d+'|'+a]||[];const bo=rl.map(x=>x.p);
+    const extra=[...new Set(D.faixas.filter(f=>f.d===S.d&&f.a===a&&!bo.includes(f.b)).map(f=>f.b))].sort((x,y)=>x.startsWith('Abaixo')?-1:1);
+    const rows=[...extra.filter(b=>b.startsWith('Abaixo')),...bo,...extra.filter(b=>b.startsWith('Acima'))];
+    let h=`<thead><tr><th>Faixa (${esc(REF)})${S.a==='todas'?' · 35 anos':''}</th><th>${esc(REF)}</th>`+COMP.map(s=>`<th>${esc(s)}</th>`).join('')+'</tr></thead><tbody>';
+    for(const b of rows){const r=rl.find(x=>x.p===b);
+      h+=`<tr><td><b>${esc(demo?(r?r.m+' '+(r.dmh/1000)+' mil':b.replace(/EA300PLUS|NACIONAL/,'maior faixa').replace('Abaixo de','Abaixo da').replace('Acima de','Acima da')):b)}</b>${r&&!demo?`<small style="display:block;color:var(--cinza);font-size:12px">${r.m} ${(r.dmh/1000).toLocaleString('pt-BR')} mil</small>`:''}</td><td class="tab">${r?brl(S.b==='c'?r.c:r.s):'—'}</td>`;
+      for(const s of COMP){const k=[s,S.d,a,b].join('|');const f=bestOf(k);
+        if(!f){h+=ncSet.has([s,S.d,a].join('|'))?'<td class="nc">não vende</td>':'<td class="nc">—</td>';continue}
+        const dl=delta(f);const oth=(others[k]||[]).filter(o=>o!==f);
+        const t=`<b>${s}</b><br>${demo?'':esc(f.p)+' · '}DMH ${f.m} ${(f.dmh/1000).toLocaleString('pt-BR')} mil${f.camp&&!demo?'<br>'+esc(f.camp):''}<br>Site ${brl(f.cs)} · comparável ${brl(f.cc)}`+(oth.length&&!demo?'<br><br>Outros na faixa:<br>'+oth.map(o=>esc(o.p)+' '+brl(price(o))).join('<br>'):'');
+        h+=`<td class="tab" data-t="${esc(t)}">${brl(price(f))}<br><span class="d ${dl<0?'n':'p'}">${pct(dl)}</span>${demo?'':`<small>${esc(f.p)}</small>`}</td>`}
+      h+='</tr>'}
+    $('#bloco').innerHTML=h+'</tbody>';
+  }
+  function fe(){
+    const hd=D.fe[0];$('#fe').innerHTML='<thead><tr>'+hd.map((x,i)=>`<th>${esc(i===1?'Faixa '+REF:x)}</th>`).join('')+'</tr></thead><tbody>'+D.fe.slice(1).map(r=>'<tr>'+r.map((c,i)=>`<td class="${c==='não comercializa'?'nc':''}">${esc(i===0?c+' anos':c)}</td>`).join('')+'</tr>').join('')+'</tbody>';
+  }
+  document.addEventListener('pointerover',e=>{const t=e.target.closest('[data-t]');if(t)showTip(e,t.dataset.t)});
+  document.addEventListener('pointermove',e=>{const t=e.target.closest('[data-t]');if(t)showTip(e,t.dataset.t);else if(!e.target.closest('#curva'))hideTip()});
+  function all(){headline();heat();bands();curva();bloco();save()}
+  $('#base').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.b=b.dataset.v;document.querySelectorAll('#base button').forEach(x=>x.setAttribute('aria-pressed',x===b));all()});
+  fd.addEventListener('change',()=>{S.d=fd.value;all()});
+  fa.addEventListener('change',()=>{S.a=fa.value;all()});
+  fb.addEventListener('change',()=>{S.band=fb.value;curva()});
+  $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.s;S.off.has(s)?S.off.delete(s):S.off.add(s);b.setAttribute('aria-pressed',!S.off.has(s));curva()});
+  document.querySelectorAll('#base button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===S.b));
+  chips();fe();all();
+  const ro=new ResizeObserver(curva);ro.observe(svg);
+}
+}
+</script>
+</body>
+</html>
