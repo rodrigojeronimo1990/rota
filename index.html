@@ -94,6 +94,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 #trava h1{margin:0;font-size:clamp(32px,6vw,48px)}#trava p{margin:0;color:#ece6f2}
 #trava input{font:inherit;font-size:16px;min-height:48px;padding:0 14px;border-radius:10px;border:1px solid rgba(217,200,234,.5);background:rgba(255,255,255,.08);color:#fff}
 #trava button{font:inherit;font-weight:700;min-height:48px;border:0;border-radius:999px;background:#fff;color:#3a1f4d;cursor:pointer}
+.baixar{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--roxo);color:#fff;cursor:pointer;margin-left:auto}.baixar:disabled{opacity:.6}
 #gmsg{min-height:1.4em;color:var(--coral)}body.fechado{overflow:hidden}
 </style>
 </head>
@@ -125,6 +126,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <label>Base de preço<div class="seg" id="base"><button type="button" data-v="c" aria-pressed="true">Comparável (agência 50%)</button><button type="button" data-v="s" aria-pressed="false">Preço do site</button></div></label>
   <label for="fd">Destino<select id="fd"></select></label>
   <label for="fa">Idade<select id="fa"></select></label>
+<label style="margin-left:auto">&nbsp;<button type="button" id="xlsx" class="baixar">Baixar relatório em Excel</button></label>
 </div></div>
 
 <main>
@@ -202,14 +204,20 @@ const showTip=(e,h)=>{tip.innerHTML=h;tip.style.display='block';const x=Math.min
 const hideTip=()=>tip.style.display='none';
 
 const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
-let ENC=null;
+let ENC=null,KEY=null;
 fetch('dados.enc.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{ENC=j;$('#senha').focus()}).catch(()=>{$('#gmsg').textContent='Não foi possível carregar os dados.'});
 $('#gate').addEventListener('submit',async e=>{e.preventDefault();if(!ENC)return;const m=$('#gmsg');m.textContent='Abrindo…';
   try{const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode($('#senha').value),'PBKDF2',false,['deriveKey']);
     const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.salt),iterations:ENC.it,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
     const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ENC.iv)},k,b64(ENC.ct));
-    $('#senha').value='';document.getElementById('trava').remove();document.body.classList.remove('fechado');init(JSON.parse(new TextDecoder().decode(pt)))}
+    KEY=k;$('#senha').value='';document.getElementById('trava').remove();document.body.classList.remove('fechado');init(JSON.parse(new TextDecoder().decode(pt)))}
   catch(err){m.textContent='Senha incorreta.';$('#senha').select()}});
+$('#xlsx').addEventListener('click',async()=>{const bt=$('#xlsx'),t=bt.textContent;if(!KEY)return;bt.disabled=true;bt.textContent='Preparando…';
+  try{const r=await fetch('relatorio.enc.json');if(!r.ok)throw 0;const j=await r.json();
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(j.iv)},KEY,b64(j.ct));
+    const u=URL.createObjectURL(new Blob([pt],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    const a=document.createElement('a');a.href=u;a.download=j.nome||'Monitoramento_Seguro_Viagem.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);bt.textContent=t}
+  catch(e){bt.textContent='Não foi possível baixar'}finally{bt.disabled=false}});
 
 function init(D){
   const demo=D.modo==='demo';
